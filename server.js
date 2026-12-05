@@ -7,7 +7,7 @@ import { sendMail } from './mail.js';
 import { OWNER, sha256, fmtUtc, fmtDate, esc } from './shared.js';
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''; // empty = admin locked until it is set
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
 const NOTIFY = process.env.NOTIFY_EMAIL || 'karan@gochannellaunch.com';
@@ -197,7 +197,7 @@ app.get('/admin/login', (req, res) => {
 app.post('/admin/login', (req, res) => {
   const a = Buffer.from(sha256(String(req.body.password || '')));
   const b = Buffer.from(sha256(ADMIN_PASSWORD));
-  if (!crypto.timingSafeEqual(a, b)) return setTimeout(() => res.redirect('/admin/login?e=1'), 800);
+  if (ADMIN_PASSWORD.length < 8 || !crypto.timingSafeEqual(a, b)) return setTimeout(() => res.redirect('/admin/login?e=1'), 800);
   const exp = String(Date.now() + 12 * 3600 * 1000);
   const secure = BASE_URL.startsWith('https') ? '; Secure' : '';
   res.set('Set-Cookie', `adm=${exp}.${sign('admin:' + exp)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200${secure}`);
